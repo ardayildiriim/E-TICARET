@@ -1,0 +1,51 @@
+# .NET build çıktıları
+bin/
+obj/
+out/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DS_Store
+
+# NuGet paketleri (restore ile gelir, commit'e gerek yok)
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+
+# Publish çıktıları
+publish/
+PublishProfiles/
+
+# Entity Framework migrations snapshot (isteğe göre)
+# src/ECommerce.Infrastructure/Persistence/Migrations/
+
+# Ortam bazlı ayar dosyaları (şifre içerebilir)
+appsettings.Production.json
+appsettings.Local.json
+.env
+.env.*
+
+# Log dosyaları
+*.log
+logs/
+
+# Test sonuçları
+TestResults/
+coverage/
+*.coveragexml
+
+# Rider özel
+*.DotSettings.user
+
+# Claude Code ayarları (kişisel)
+.claude/
+
+# Windows
+Thumbs.db
+Desktop.ini

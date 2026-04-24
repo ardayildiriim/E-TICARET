@@ -1,0 +1,191 @@
+{
+  "info": {
+    "name": "E-Ticaret API",
+    "description": "Clean Architecture .NET 9 E-Ticaret API - Tüm endpoint'ler",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5074", "type": "string" },
+    { "key": "kategoriId", "value": "", "type": "string" },
+    { "key": "urunId", "value": "", "type": "string" },
+    { "key": "siparisNo", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Kategoriler",
+      "item": [
+        {
+          "name": "Tüm Kategorileri Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/kategoriler",
+            "description": "Sistemdeki tüm kategorileri getirir."
+          }
+        },
+        {
+          "name": "Kategori Oluştur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('kategoriId', json.id); }",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/kategoriler",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"Elektronik\",\n  \"urlSlug\": \"elektronik\",\n  \"aciklama\": \"Telefon, bilgisayar ve aksesuarlar\"\n}"
+            },
+            "description": "Yeni kategori oluşturur. ID otomatik 'kategoriId' değişkenine kaydedilir."
+          }
+        },
+        {
+          "name": "Alt Kategori Oluştur",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/kategoriler",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"Akıllı Telefonlar\",\n  \"urlSlug\": \"akilli-telefonlar\",\n  \"aciklama\": \"Tüm akıllı telefonlar\",\n  \"ustKategoriId\": \"{{kategoriId}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ürünler",
+      "item": [
+        {
+          "name": "Tüm Ürünleri Listele",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/urunler?sayfaNo=1&sayfaBoyutu=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "urunler"],
+              "query": [
+                { "key": "sayfaNo", "value": "1" },
+                { "key": "sayfaBoyutu", "value": "20" },
+                { "key": "kategoriId", "value": "", "disabled": true },
+                { "key": "aramaMetni", "value": "", "disabled": true }
+              ]
+            },
+            "description": "Sayfalı ürün listesi. kategoriId ve aramaMetni opsiyonel."
+          }
+        },
+        {
+          "name": "Ürün Detayı",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/urunler/{{urunId}}",
+            "description": "Belirtilen ID'li ürünün detayını getirir."
+          }
+        },
+        {
+          "name": "Ürün Oluştur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.id) { pm.collectionVariables.set('urunId', json.id); }",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/urunler",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"iPhone 15\",\n  \"urlSlug\": \"iphone-15\",\n  \"aciklama\": \"Apple iPhone 15 128GB Siyah\",\n  \"fiyat\": 45000.00,\n  \"paraBirimi\": \"TRY\",\n  \"stokAdedi\": 10,\n  \"kategoriId\": \"{{kategoriId}}\"\n}"
+            },
+            "description": "Yeni ürün oluşturur. ID otomatik 'urunId' değişkenine kaydedilir."
+          }
+        },
+        {
+          "name": "Ürün Güncelle",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/urunler/{{urunId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{urunId}}\",\n  \"ad\": \"iPhone 15 Pro\",\n  \"urlSlug\": \"iphone-15-pro\",\n  \"aciklama\": \"Apple iPhone 15 Pro 256GB Titanyum\",\n  \"fiyat\": 65000.00,\n  \"paraBirimi\": \"TRY\",\n  \"stokAdedi\": 5,\n  \"kategoriId\": \"{{kategoriId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Ürün Sil",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/urunler/{{urunId}}",
+            "description": "Soft-delete — ürün veritabanından silinmez, SilindiMi=true olur."
+          }
+        },
+        {
+          "name": "Kategoriye Göre Ürün Ara",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/urunler?kategoriId={{kategoriId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "urunler"],
+              "query": [{ "key": "kategoriId", "value": "{{kategoriId}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Siparişler",
+      "item": [
+        {
+          "name": "Sipariş Oluştur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.siparisNo) { pm.collectionVariables.set('siparisNo', json.siparisNo); }",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/siparisler",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"musteriId\": \"00000000-0000-0000-0000-000000000001\",\n  \"teslimatAdresi\": {\n    \"adSoyad\": \"Arda Yıldız\",\n    \"sokak\": \"Atatürk Cad. No:1\",\n    \"sehir\": \"İstanbul\",\n    \"postaKodu\": \"34000\",\n    \"ulke\": \"Türkiye\"\n  },\n  \"kalemler\": [\n    {\n      \"urunId\": \"{{urunId}}\",\n      \"adet\": 1\n    }\n  ],\n  \"notlar\": \"Kapıya bırakın\"\n}"
+            },
+            "description": "Stok düşürür ve sipariş oluşturur. Atomik transaction."
+          }
+        },
+        {
+          "name": "Müşterinin Siparişleri",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/siparisler/musteri/00000000-0000-0000-0000-000000000001",
+            "description": "Belirli müşterinin tüm siparişlerini getirir."
+          }
+        }
+      ]
+    }
+  ]
+}
